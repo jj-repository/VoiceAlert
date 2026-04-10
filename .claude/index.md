@@ -1,0 +1,2 @@
+- [overview.md](overview.md) — Project description, hardware, versions, file structure
+- [architecture.md](architecture.md) — Signal flow, MQTT/ntfy transport, I2S audio, pin assignments

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VoiceAlert — Wiring Diagrams</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --surface: #16213e;
+    --border: #0f3460;
+    --text: #e0e0e0;
+    --accent: #00d4ff;
+    --red: #ff4444;
+    --green: #44ff88;
+    --yellow: #ffd644;
+    --orange: #ff8844;
+    --blue: #4488ff;
+    --white-wire: #cccccc;
+    --black-wire: #555555;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    padding: 2rem;
+    line-height: 1.6;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    text-align: center;
+    color: #888;
+    margin-bottom: 3rem;
+    font-size: 0.9rem;
+  }
+
+  h2 {
+    color: var(--accent);
+    font-size: 1.4rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    max-width: 1000px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Component Cards */
+  .diagram {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin: 2rem 0;
+  }
+
+  .component {
+    background: #0d1b2a;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    min-width: 200px;
+    position: relative;
+  }
+
+  .component-title {
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .component-subtitle {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #666;
+    margin-top: -0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .pin-row {
+    display: flex;
+    align-items: center;
+    margin: 4px 0;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.8rem;
+  }
+
+  .pin-label {
+    width: 80px;
+    text-align: right;
+    padding-right: 8px;
+    color: #aaa;
+  }
+
+  .pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid;
+    margin: 0 6px;
+    flex-shrink: 0;
+  }
+
+  .pin-target {
+    font-size: 0.75rem;
+    color: #888;
+  }
+
+  /* Wire colors */
+  .wire-red .pin-dot { border-color: var(--red); background: var(--red); }
+  .wire-black .pin-dot { border-color: var(--black-wire); background: var(--black-wire); }
+  .wire-orange .pin-dot { border-color: var(--orange); background: var(--orange); }
+  .wire-yellow .pin-dot { border-color: var(--yellow); background: var(--yellow); }
+  .wire-green .pin-dot { border-color: var(--green); background: var(--green); }
+  .wire-white .pin-dot { border-color: var(--white-wire); background: var(--white-wire); }
+  .wire-blue .pin-dot { border-color: var(--blue); background: var(--blue); }
+  .wire-none .pin-dot { border-color: #444; background: transparent; }
+
+  .wire-red .pin-label, .wire-red .pin-target { color: var(--red); }
+  .wire-black .pin-label, .wire-black .pin-target { color: #888; }
+  .wire-orange .pin-label, .wire-orange .pin-target { color: var(--orange); }
+  .wire-yellow .pin-label, .wire-yellow .pin-target { color: var(--yellow); }
+  .wire-green .pin-label, .wire-green .pin-target { color: var(--green); }
+  .wire-white .pin-label, .wire-white .pin-target { color: var(--white-wire); }
+  .wire-blue .pin-label, .wire-blue .pin-target { color: var(--blue); }
+
+  /* Connection lines */
+  .connections {
+    margin: 1.5rem 0;
+  }
+
+  .conn {
+    display: flex;
+    align-items: center;
+    padding: 6px 12px;
+    margin: 4px 0;
+    border-radius: 6px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+  }
+
+  .conn:hover {
+    background: rgba(0, 212, 255, 0.1);
+  }
+
+  .conn-from {
+    width: 140px;
+    text-align: right;
+    font-weight: bold;
+  }
+
+  .conn-wire {
+    margin: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .conn-wire-line {
+    width: 60px;
+    height: 3px;
+    border-radius: 2px;
+  }
+
+  .conn-wire-label {
+    font-size: 0.65rem;
+    color: #888;
+    white-space: nowrap;
+  }
+
+  .conn-to {
+    width: 180px;
+    font-weight: bold;
+  }
+
+  .conn-note {
+    font-size: 0.7rem;
+    color: #666;
+    margin-left: 8px;
+  }
+
+  /* Color-specific wire lines */
+  .conn.c-red .conn-wire-line { background: var(--red); }
+  .conn.c-red .conn-from, .conn.c-red .conn-to { color: var(--red); }
+  .conn.c-black .conn-wire-line { background: var(--black-wire); }
+  .conn.c-black .conn-from, .conn.c-black .conn-to { color: #999; }
+  .conn.c-orange .conn-wire-line { background: var(--orange); }
+  .conn.c-orange .conn-from, .conn.c-orange .conn-to { color: var(--orange); }
+  .conn.c-yellow .conn-wire-line { background: var(--yellow); }
+  .conn.c-yellow .conn-from, .conn.c-yellow .conn-to { color: var(--yellow); }
+  .conn.c-green .conn-wire-line { background: var(--green); }
+  .conn.c-green .conn-from, .conn.c-green .conn-to { color: var(--green); }
+  .conn.c-white .conn-wire-line { background: var(--white-wire); }
+  .conn.c-white .conn-from, .conn.c-white .conn-to { color: var(--white-wire); }
+  .conn.c-blue .conn-wire-line { background: var(--blue); }
+  .conn.c-blue .conn-from, .conn.c-blue .conn-to { color: var(--blue); }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 1rem;
+    background: #0d1b2a;
+    border-radius: 8px;
+    margin-top: 1.5rem;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+
+  .legend-color {
+    width: 24px;
+    height: 4px;
+    border-radius: 2px;
+  }
+
+  /* Breadboard visual */
+  .breadboard {
+    background: #f5f5dc;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem auto;
+    max-width: 600px;
+    font-family: monospace;
+    font-size: 0.7rem;
+    color: #333;
+    line-height: 1.8;
+    position: relative;
+    border: 3px solid #c9b87c;
+  }
+
+  .bb-title {
+    text-align: center;
+    font-weight: bold;
+    font-size: 0.85rem;
+    color: #333;
+    margin-bottom: 0.5rem;
+  }
+
+  .bb-row {
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .bb-rail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    margin: 2px 0;
+    border-radius: 3px;
+    font-size: 0.65rem;
+  }
+
+  .bb-rail-plus { background: rgba(255,0,0,0.15); border-left: 3px solid var(--red); }
+  .bb-rail-minus { background: rgba(0,0,255,0.15); border-left: 3px solid #4444ff; }
+
+  .bb-esp {
+    background: #2d5a27;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    text-align: center;
+    margin: 0.5rem auto;
+    max-width: 200px;
+    font-weight: bold;
+    font-size: 0.75rem;
+    border: 2px solid #1a3a16;
+  }
+
+  .bb-peripheral {
+    background: #1a1a6e;
+    color: white;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    text-align: center;
+    margin: 0.3rem;
+    font-size: 0.7rem;
+    display: inline-block;
+    border: 1px solid #3333aa;
+  }
+
+  .note {
+    background: rgba(255, 214, 68, 0.1);
+    border-left: 3px solid var(--yellow);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .note strong { color: var(--yellow); }
+
+  .warning {
+    background: rgba(255, 68, 68, 0.1);
+    border-left: 3px solid var(--red);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+    border-radius: 0 6px 6px 0;
+  }
+
+  .warning strong { color: var(--red); }
+
+  .checklist {
+    list-style: none;
+    padding: 0;
+  }
+
+  .checklist li {
+    padding: 4px 0 4px 28px;
+    position: relative;
+    font-size: 0.85rem;
+  }
+
+  .checklist li::before {
+    content: '☐';
+    position: absolute;
+    left: 4px;
+    color: var(--accent);
+  }
+
+  @media (max-width: 700px) {
+    .diagram { flex-direction: column; align-items: center; }
+    .conn { flex-wrap: wrap; }
+    .conn-from, .conn-to { width: auto; }
+    body { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<h1>VoiceAlert — Wiring Diagrams</h1>
+<p class="subtitle">ESP32-S3-DevKitC-1-N16R8 &bull; Phase 1 Prototype</p>
+
+<!-- ==================== SENDER ==================== -->
+<div class="section">
+  <h2>Sender (Elder's House)</h2>
+  <p style="color:#888; margin-bottom:1.5rem;">ESP32 + ICS-43434 Microphone + Active Buzzer</p>
+
+  <!-- Breadboard Layout -->
+  <div class="breadboard">
+    <div class="bb-title">MB-102 Breadboard — Sender</div>
+    <div class="bb-rail bb-rail-plus">+ POWER RAIL &nbsp;←── 3V3 from ESP32 ──→&nbsp; ICS-43434 VDD, Buzzer VCC</div>
+    <div class="bb-rail bb-rail-minus">− GROUND RAIL ←── GND from ESP32 ──→&nbsp; ICS-43434 GND + L/R, Buzzer GND</div>
+    <div style="height:8px"></div>
+    <div style="display:flex; justify-content:center; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start;">
+      <div>
+        <div class="bb-esp">ESP32-S3<br>DevKitC-1<br><span style="font-size:0.6rem;color:#aaffaa;">straddles center gap</span></div>
+      </div>
+      <div>
+        <div class="bb-peripheral">ICS-43434<br>Microphone</div>
+        <br>
+        <div class="bb-peripheral">Active<br>Buzzer</div>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+    <div style="text-align:center;font-size:0.6rem;color:#666;">← USB-C ports face this edge for cable access →</div>
+  </div>
+
+  <!-- Connection Table -->
+  <h3 style="color:var(--accent);margin:1.5rem 0 0.75rem;font-size:1rem;">Connections</h3>
+
+  <div class="connections">
+    <div class="conn c-orange">
+      <span class="conn-from">ESP32 GPIO 4</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">orange</span></span>
+      <span class="conn-to">ICS-43434 SCK</span>
+      <span class="conn-note">I2S bit clock</span>
+    </div>
+    <div class="conn c-yellow">
+      <span class="conn-from">ESP32 GPIO 5</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">yellow</span></span>
+      <span class="conn-to">ICS-43434 WS</span>
+      <span class="conn-note">I2S word select</span>
+    </div>
+    <div class="conn c-green">
+      <span class="conn-from">ESP32 GPIO 6</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">green</span></span>
+      <span class="conn-to">ICS-43434 SD</span>
+      <span class="conn-note">I2S data (mic → ESP32)</span>
+    </div>
+    <div class="conn c-red">
+      <span class="conn-from">+ Power Rail</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">red</span></span>
+      <span class="conn-to">ICS-43434 VDD</span>
+      <span class="conn-note">3.3V power</span>
+    </div>
+    <div class="conn c-black">
+      <span class="conn-from">− Ground Rail</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">black</span></span>
+      <span class="conn-to">ICS-43434 GND</span>
+      <span class="conn-note">Ground</span>
+    </div>
+    <div class="conn c-black">
+      <span class="conn-from">− Ground Rail</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">black</span></span>
+      <span class="conn-to">ICS-43434 L/R</span>
+      <span class="conn-note">Left channel select</span>
+    </div>
+
+    <div style="height:12px; border-top:1px solid #333; margin:12px 0;"></div>
+
+    <div class="conn c-white">
+      <span class="conn-from">ESP32 GPIO 7</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">white</span></span>
+      <span class="conn-to">Buzzer S (Signal)</span>
+      <span class="conn-note">Trigger pin</span>
+    </div>
+    <div class="conn c-red">
+      <span class="conn-from">+ Power Rail</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">red</span></span>
+      <span class="conn-to">Buzzer VCC (+)</span>
+      <span class="conn-note">3.3V power</span>
+    </div>
+    <div class="conn c-black">
+      <span class="conn-from">− Ground Rail</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">black</span></span>
+      <span class="conn-to">Buzzer GND (−)</span>
+      <span class="conn-note">Ground</span>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Trigger:</strong> No wiring needed — the built-in BOOT button on the ESP32 board (GPIO 0) is used as the trigger for Phase 1 testing. Press it to simulate a "help" voice command.
+  </div>
+
+  <div class="note">
+    <strong>RGB LED:</strong> The onboard WS2812 LED (GPIO 48) is used automatically — no wiring needed. Green = ready, Red = alerting, Blue = connecting.
+  </div>
+</div>
+
+<!-- ==================== RECEIVER ==================== -->
+<div class="section">
+  <h2>Receiver (Your House)</h2>
+  <p style="color:#888; margin-bottom:1.5rem;">ESP32 + MAX98357A Amplifier + CQR0508 Speaker</p>
+
+  <!-- Breadboard Layout -->
+  <div class="breadboard">
+    <div class="bb-title">MB-102 Breadboard — Receiver</div>
+    <div class="bb-rail bb-rail-plus">+ POWER RAIL &nbsp;←── 5V from ESP32 ──→&nbsp; MAX98357A VIN</div>
+    <div class="bb-rail bb-rail-minus">− GROUND RAIL ←── GND from ESP32 ──→&nbsp; MAX98357A GND</div>
+    <div style="height:8px"></div>
+    <div style="display:flex; justify-content:center; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start;">
+      <div>
+        <div class="bb-esp">ESP32-S3<br>DevKitC-1<br><span style="font-size:0.6rem;color:#aaffaa;">straddles center gap</span></div>
+      </div>
+      <div>
+        <div class="bb-peripheral">MAX98357A<br>I2S Amplifier</div>
+        <br>
+        <div style="text-align:center;">
+          <span style="font-size:0.7rem;color:#333;">Speaker ← wires from amp output pads</span>
+          <br>
+          <div class="bb-peripheral" style="background:#6e1a1a;">CQR0508<br>Speaker</div>
+        </div>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+    <div style="text-align:center;font-size:0.6rem;color:#666;">← USB-C ports face this edge for cable access →</div>
+  </div>
+
+  <!-- Connection Table -->
+  <h3 style="color:var(--accent);margin:1.5rem 0 0.75rem;font-size:1rem;">Connections</h3>
+
+  <div class="connections">
+    <div class="conn c-orange">
+      <span class="conn-from">ESP32 GPIO 4</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">orange</span></span>
+      <span class="conn-to">MAX98357A BCLK</span>
+      <span class="conn-note">I2S bit clock</span>
+    </div>
+    <div class="conn c-yellow">
+      <span class="conn-from">ESP32 GPIO 5</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">yellow</span></span>
+      <span class="conn-to">MAX98357A LRC</span>
+      <span class="conn-note">I2S word select</span>
+    </div>
+    <div class="conn c-green">
+      <span class="conn-from">ESP32 GPIO 6</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">green</span></span>
+      <span class="conn-to">MAX98357A DIN</span>
+      <span class="conn-note">I2S data (ESP32 → amp)</span>
+    </div>
+    <div class="conn c-red">
+      <span class="conn-from">ESP32 5V</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">red</span></span>
+      <span class="conn-to">MAX98357A VIN</span>
+      <span class="conn-note">5V for max volume</span>
+    </div>
+    <div class="conn c-black">
+      <span class="conn-from">ESP32 GND</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">black</span></span>
+      <span class="conn-to">MAX98357A GND</span>
+      <span class="conn-note">Ground</span>
+    </div>
+    <div class="conn c-blue">
+      <span class="conn-from">ESP32 3V3</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">blue</span></span>
+      <span class="conn-to">MAX98357A SD</span>
+      <span class="conn-note">Enable (HIGH = active)</span>
+    </div>
+
+    <div style="height:12px; border-top:1px solid #333; margin:12px 0;"></div>
+
+    <div class="conn" style="color:#e0e0e0;">
+      <span class="conn-from">MAX98357A +</span>
+      <span class="conn-wire"><span class="conn-wire-line" style="background:#e0e0e0;"></span><span class="conn-wire-label">speaker</span></span>
+      <span class="conn-to" style="color:#e0e0e0;">CQR0508 + (red)</span>
+      <span class="conn-note">Speaker positive</span>
+    </div>
+    <div class="conn c-black">
+      <span class="conn-from">MAX98357A −</span>
+      <span class="conn-wire"><span class="conn-wire-line"></span><span class="conn-wire-label">speaker</span></span>
+      <span class="conn-to">CQR0508 − (black)</span>
+      <span class="conn-note">Speaker negative</span>
+    </div>
+  </div>
+
+  <div class="warning">
+    <strong>SD Pin:</strong> The MAX98357A has a pull-down resistor on SD. If you leave SD unconnected, the amp stays in shutdown = no sound. You MUST connect SD to 3V3.
+  </div>
+
+  <div class="note">
+    <strong>GAIN pin:</strong> Left unconnected = 9dB (default). For louder alarm, connect GAIN to VIN (5V) = 15dB. Try default first.
+  </div>
+
+  <div class="note">
+    <strong>Silence button:</strong> Built-in BOOT button (GPIO 0) — press to stop the siren. No wiring needed.
+  </div>
+</div>
+
+<!-- ==================== LEGEND ==================== -->
+<div class="section">
+  <h2>Wire Color Legend</h2>
+  <div class="legend">
+    <div class="legend-item"><span class="legend-color" style="background:var(--red);"></span> Red — 3V3 / 5V Power</div>
+    <div class="legend-item"><span class="legend-color" style="background:var(--black-wire);"></span> Black — Ground (GND)</div>
+    <div class="legend-item"><span class="legend-color" style="background:var(--orange);"></span> Orange — I2S BCLK / SCK</div>
+    <div class="legend-item"><span class="legend-color" style="background:var(--yellow);"></span> Yellow — I2S WS / LRC</div>
+    <div class="legend-item"><span class="legend-color" style="background:var(--green);"></span> Green — I2S Data (SD / DIN)</div>
+    <div class="legend-item"><span class="legend-color" style="background:var(--white-wire);"></span> White — Buzzer Signal</div>
+    <div class="legend-item"><span class="legend-color" style="background:var(--blue);"></span> Blue — Enable (SD pin)</div>
+  </div>
+</div>
+
+<!-- ==================== CHECKLIST ==================== -->
+<div class="section">
+  <h2>Pre-Power Checklist</h2>
+
+  <h3 style="color:var(--accent);font-size:0.95rem;margin:1rem 0 0.5rem;">Sender</h3>
+  <ul class="checklist">
+    <li>3V3 and GND connected to power rails</li>
+    <li>ICS-43434 VDD → 3V3 (not 5V)</li>
+    <li>ICS-43434 L/R → GND (not floating)</li>
+    <li>Buzzer VCC → 3V3 (not 5V)</li>
+    <li>GPIO 4 → SCK, GPIO 5 → WS, GPIO 6 → SD (not swapped)</li>
+    <li>GPIO 7 → Buzzer Signal</li>
+    <li>No bare wire tips touching adjacent rows</li>
+    <li>Power rails not shorted (+ not touching −)</li>
+  </ul>
+
+  <h3 style="color:var(--accent);font-size:0.95rem;margin:1rem 0 0.5rem;">Receiver</h3>
+  <ul class="checklist">
+    <li>5V (not 3V3) connected to power rail for amp VIN</li>
+    <li>3V3 goes to MAX98357A SD pin only</li>
+    <li>MAX98357A GAIN pin is floating (not connected)</li>
+    <li>Speaker polarity correct (+ to +)</li>
+    <li>GPIO 4 → BCLK, GPIO 5 → LRC, GPIO 6 → DIN (not swapped)</li>
+    <li>No bare wire tips touching adjacent rows</li>
+    <li>Power rails not shorted</li>
+  </ul>
+</div>
+
+<!-- ==================== ESP32 PINOUT REFERENCE ==================== -->
+<div class="section">
+  <h2>ESP32-S3-DevKitC-1 — Pins Used</h2>
+  <p style="color:#888;margin-bottom:1rem;font-size:0.85rem;">
+    Only showing pins used in this project. Check the silkscreen on YOUR board for physical positions.
+    GPIO numbers are what matter — physical positions may vary between board revisions.
+  </p>
+  <div style="display:flex;gap:2rem;flex-wrap:wrap;justify-content:center;">
+    <div class="component">
+      <div class="component-title">Power Pins</div>
+      <div class="pin-row wire-red"><span class="pin-label">3V3</span><span class="pin-dot"></span><span class="pin-target">3.3V output</span></div>
+      <div class="pin-row wire-red"><span class="pin-label">5V</span><span class="pin-dot"></span><span class="pin-target">5V from USB (receiver only)</span></div>
+      <div class="pin-row wire-black"><span class="pin-label">GND</span><span class="pin-dot"></span><span class="pin-target">Ground (multiple pins available)</span></div>
+    </div>
+    <div class="component">
+      <div class="component-title">I2S Pins</div>
+      <div class="pin-row wire-orange"><span class="pin-label">GPIO 4</span><span class="pin-dot"></span><span class="pin-target">I2S BCLK / SCK</span></div>
+      <div class="pin-row wire-yellow"><span class="pin-label">GPIO 5</span><span class="pin-dot"></span><span class="pin-target">I2S WS / LRC</span></div>
+      <div class="pin-row wire-green"><span class="pin-label">GPIO 6</span><span class="pin-dot"></span><span class="pin-target">I2S Data (SD / DIN)</span></div>
+    </div>
+    <div class="component">
+      <div class="component-title">Other Pins</div>
+      <div class="pin-row wire-white"><span class="pin-label">GPIO 7</span><span class="pin-dot"></span><span class="pin-target">Buzzer signal (sender)</span></div>
+      <div class="pin-row wire-none"><span class="pin-label">GPIO 0</span><span class="pin-dot"></span><span class="pin-target">BOOT button (built-in)</span></div>
+      <div class="pin-row wire-none"><span class="pin-label">GPIO 48</span><span class="pin-dot"></span><span class="pin-target">RGB LED (built-in)</span></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
